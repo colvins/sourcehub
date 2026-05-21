@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SourceHub</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5efe6;
+        --panel: rgba(255, 255, 255, 0.82);
+        --ink: #1e1b18;
+        --muted: #6b625a;
+        --accent: #b45f06;
+        --line: rgba(30, 27, 24, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(180, 95, 6, 0.18), transparent 30%),
+          linear-gradient(135deg, #f6f0e8 0%, #efe5d7 50%, #e9dcc8 100%);
+      }
+
+      .shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+      }
+
+      .hero {
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 20px 60px rgba(50, 35, 20, 0.12);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.4rem, 5vw, 4.8rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .status {
+        margin-top: 22px;
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #999;
+      }
+
+      .dot.ok {
+        background: #2f9e44;
+      }
+
+      .grid {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(255, 252, 248, 0.88);
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      code {
+        color: var(--accent);
+        font-size: 0.95em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <h1>SourceHub</h1>
+        <p class="subtitle">TVBox source management and pan-search aggregation backend skeleton.</p>
+        <div class="status">
+          <span id="status-dot" class="dot"></span>
+          <strong>API Status:</strong>
+          <span id="status-text">Checking...</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>TVBox Source Management</h2>
+            <p>Placeholder for source import, classification, audit, and publishing workflows.</p>
+          </article>
+          <article class="card">
+            <h2>Pan Search Aggregation</h2>
+            <p>Placeholder for future cross-provider search aggregation and result indexing.</p>
+          </article>
+          <article class="card">
+            <h2>System Settings</h2>
+            <p>Placeholder for environment management, backup policies, and upgrade controls.</p>
+          </article>
+          <article class="card">
+            <h2>API Info</h2>
+            <p id="api-info">Loading <code>/api/info</code> ...</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      async function loadStatus() {
+        const statusDot = document.getElementById("status-dot");
+        const statusText = document.getElementById("status-text");
+        const apiInfo = document.getElementById("api-info");
+
+        try {
+          const [healthResponse, infoResponse] = await Promise.all([
+            fetch("/health"),
+            fetch("/api/info"),
+          ]);
+
+          if (!healthResponse.ok || !infoResponse.ok) {
+            throw new Error("API returned a non-success response");
+          }
+
+          const health = await healthResponse.json();
+          const info = await infoResponse.json();
+
+          statusDot.classList.add("ok");
+          statusText.textContent = health.status;
+          apiInfo.textContent = `${info.name} | ${info.stage} | v${info.version}`;
+        } catch (error) {
+          statusText.textContent = "unavailable";
+          apiInfo.textContent = "Unable to fetch API information.";
+        }
+      }
+
+      loadStatus();
+    </script>
+  </body>
+</html>
