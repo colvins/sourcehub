@@ -2,7 +2,9 @@
 
 SourceHub is a lightweight backend skeleton for TVBox/source repository management and pan-search aggregation.
 
-Phase 1 focuses on deployment structure and upgrade/backup workflow, not full business features.
+Phase 1 focuses on deployment structure, service orchestration, and upgrade/backup workflow, not full business features.
+
+SourceHub is intentionally positioned as a unified admin plane and deployment orchestrator. When mature third-party services already solve a sub-problem, SourceHub prefers to integrate and manage them instead of copying code and rebuilding the same capability internally.
 
 ## Features In This Phase
 
@@ -18,6 +20,22 @@ Phase 1 focuses on deployment structure and upgrade/backup workflow, not full bu
     - System settings
 - Docker Compose based deployment
 - Install, update, backup, and restore scripts
+- Documentation-first integration planning for external modules such as TVBox source management
+
+## Integration Direction
+
+SourceHub does not aim to reimplement every existing TVBox ecosystem component.
+
+Current direction:
+
+- SourceHub provides the unified backend, deployment layout, health visibility, and service entry points
+- Existing specialist projects can be attached as independent services when they are a better fit
+- SourceHub avoids merging third-party source code into this repository unless there is a clear licensing and maintenance reason
+
+Current TVBox source management research:
+
+- See [docs/architecture.md](docs/architecture.md)
+- See [docs/tvbox-source-integration.md](docs/tvbox-source-integration.md)
 
 ## Quick Start
 
@@ -98,3 +116,4 @@ sourcehub/
 - This phase intentionally does not include PostgreSQL or Redis.
 - Runtime data is excluded from Git tracking.
 - The stack exposes only the web service on `WEB_PORT`, and the web service proxies API requests internally.
+- SourceHub currently focuses on unified backend orchestration and does not try to duplicate mature third-party TVBox source tooling.
